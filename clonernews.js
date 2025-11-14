@@ -19,20 +19,25 @@ fetch(topStoriesUrl)
     })
     }) */
 
+let currentIndex = 0          // où commencer à récupérer les posts
+const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
+let allIds = []               // tableau global des IDs
+
 async function fetchNewStories() {
+    if (allIds.length === 0) {
     const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
-    let cachedPosts = []
     const response = await fetch(newStoriesUrl)
-    const ids = await response.json()
-    const firstIds = ids.slice(0, 20)
-    const postsPromises = firstIds.map(async (id) => {
+    allIds = await response.json()
+    }
+    const idsToFetch = allIds.slice(currentIndex, currentIndex + postsPerPage)
+    const postsPromises = idsToFetch.map(async (id) => {
     const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
     const res = await fetch(postUrl)
     return await res.json()
   })
-  const posts = await Promise.all(postsPromises)
-  cachedPosts = posts
-  return posts
+  const cachedPosts = await Promise.all(postsPromises)
+  currentIndex = currentIndex + postsPerPage
+  return cachedPosts
 }
 
 
@@ -67,3 +72,7 @@ async function addList() {
 }
 
 addList()
+
+// .addEventListener(...) : quand un certain événement se produit sur cet élément, exécute cette fonction.
+const button = document.getElementById("chargerPlus")
+button.addEventListener("click", addList)
