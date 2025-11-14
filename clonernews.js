@@ -36,10 +36,34 @@ async function fetchNewStories() {
 }
 
 
-const allPosts = await fetchNewStories()
+/* const allPosts = await fetchNewStories()
 //console.log(allPosts)
 
 allPosts.forEach(post => {
   console.log(post.title + "  +  " + post.type )
   //console.log(post.type)
 })
+
+const container = document.getElementById("posts")
+const ul = container.querySelector("ul")
+
+allPosts.forEach(post => {
+    const li = document.createElement("li")
+    li.textContent = post.title + " - " + post.by
+    ul.appendChild(li)
+}) */
+
+async function addList() {
+    const allPosts = await fetchNewStories()
+
+    const container = document.getElementById("posts")
+    const ul = container.querySelector("ul")
+
+    allPosts.forEach(post => {
+        const li = document.createElement("li")
+        li.textContent = post.title + " - " + post.by
+        ul.appendChild(li)
+    })
+}
+
+addList()
