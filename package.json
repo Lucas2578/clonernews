@@ -1,0 +1,17 @@
+{
+  "name": "clonernews",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "",
+  "main": "clonernews.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://zone01normandie.org/git/audoublet/clonernews"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
