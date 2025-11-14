@@ -1,4 +1,4 @@
-const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
+/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
 const numberOfPosts = 5
 
 // Récupération de la liste d'ID
@@ -17,4 +17,29 @@ fetch(topStoriesUrl)
           console.log(post.title)
         })
     })
-    })
+    }) */
+
+async function fetchNewStories() {
+    const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
+    let cachedPosts = []
+    const response = await fetch(newStoriesUrl)
+    const ids = await response.json()
+    const firstIds = ids.slice(0, 20)
+    const postsPromises = firstIds.map(async (id) => {
+    const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
+    const res = await fetch(postUrl)
+    return await res.json()
+  })
+  const posts = await Promise.all(postsPromises)
+  cachedPosts = posts
+  return posts
+}
+
+
+const allPosts = await fetchNewStories()
+//console.log(allPosts)
+
+allPosts.forEach(post => {
+  console.log(post.title + "  +  " + post.type )
+  //console.log(post.type)
+})
