@@ -144,8 +144,15 @@ function displayPostInfo(post) {
         </div>
         `;
 
-        postDiv.innerHTML = postBase + "<br>";
-
+        // WIP post type switch-case
+        switch (post.type) {
+          case 'story':
+            postDiv.innerHTML = postBase + "<br>" + `<a href="${post.url}">Story URL</a>`;
+            break;
+          default:
+            postDiv.innerHTML = postBase + "<br>";
+        }
+        
         document.getElementById('closeBtn').addEventListener('click', () => {
           postDiv.classList.add('hidden');
         })
