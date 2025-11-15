@@ -4,7 +4,7 @@ async function getItemPerIdList(data) {
     const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
 
     const dataFormatted = await Promise.all(
-    Object.values(data).map(async (id) => {
+    Object.values(data).slice(0, vars.NUMBER_ITEM_TO_GET_PER_ATTEMPT).map(async (id) => {
         const response = await fetch(urlAPI + id + vars.RETURN_TYPE_API)
         return await response.json()
     })
