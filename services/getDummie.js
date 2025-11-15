@@ -4,14 +4,14 @@ async function getDummie(type) {
     let urlAPI = ""
 
     switch (type) {
-        case "story":
-            urlAPI = vars.DUMMY_STORY_API
-            break;
         case "job":
             urlAPI = vars.DUMMY_JOB_API
             break;
         case "poll":
             urlAPI = vars.DUMMY_POLL_API
+            break;
+        default:
+            urlAPI = vars.DUMMY_STORY_API
             break;
     }
 
