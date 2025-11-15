@@ -205,8 +205,21 @@ function getComments(commentsIds) {
       .then(data => {
         let cmts = document.querySelector('#comments');
         let cmt = document.createElement('div');
-        if (!data.deleted && !data.dead) {
-          cmt.innerHTML = data.by + "<br><br>" + data.text;
+        cmt.setAttribute('class', 'comment');
+        if (!data.deleted && !data.dead) {          
+          let cmtAuthor = document.createElement('p')
+          cmtAuthor.setAttribute('class', 'comment-author');
+          cmtAuthor.innerHTML = data.by;
+
+          let cmtText = document.createElement('p')
+          cmtText.setAttribute('class', 'comment-text');
+          cmtText.innerHTML = data.text
+    
+          cmt.innerHTML = "<br>";
+          cmt.appendChild(cmtAuthor);
+          cmt.appendChild(cmtText);
+          cmt.innerHTML = cmt.innerHTML + "<br>";
+
           cmts.append(cmt);
         }
       })
