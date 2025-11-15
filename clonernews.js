@@ -86,8 +86,13 @@ async function addList() {
       //tdTitle.textContent = post.title
       const tdLink = document.createElement('a')
       tdLink.textContent = post.title
-      tdLink.href = 'post/' + post.id
+      tdLink.href = "#"
       tdTitle.appendChild(tdLink)
+
+      // define click event
+      tdLink.addEventListener('click', () => {
+        displayPostInfo(post);
+      });
 
       const tdType = document.createElement("td")
       tdType.textContent = post.type
@@ -98,6 +103,7 @@ async function addList() {
 
       tr.setAttribute('id', post.id)
       tr.setAttribute('class', 'post')
+
 
       tbody.appendChild(tr)
     })
@@ -112,6 +118,38 @@ async function addList() {
       console.error('Erreur:', error)
     }
   }
+}
+
+function displayPostInfo(post) {
+  console.log(`displaying info of post ${post.id}`);
+
+  // unhide post div
+  const postDiv = document.getElementById('postInfos');
+  postDiv.classList.remove('hidden');
+
+  // fetch and inject post data into post div
+  fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
+    .then(response => {
+      if (!response.ok) {
+        throw `Response status : ${response.status}`;        
+      }
+      return response.json();
+    })
+    .then(data => {
+      let postBase = `
+        <button id="closeBtn">close</button>
+        <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+        <div class="info">
+        by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+        </div>
+        `;
+
+        postDiv.innerHTML = postBase + "<br>";
+
+        document.getElementById('closeBtn').addEventListener('click', () => {
+          postDiv.classList.add('hidden');
+        })
+    })
 }
 
 function clearDisplayDatas() {
