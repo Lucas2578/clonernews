@@ -7,10 +7,11 @@
 </head>
 <body>
     <a>ClonerNews</a>
+    <div id="loading" style="display: block;">Chargement en cours...</div>
     <select id="filterType">
-    <option value="all">Tous</option>
-    <option value="story">Stories</option>
-    <option value="job">Jobs</option>
+    <option value="story">story</option>
+    <option value="job">job</option>
+    <option value="poll">poll</option>
 </select>
     <table id="postsTable">
         <thead>
@@ -24,7 +25,7 @@
         </tbody>
     </table>
     <button id="chargerPlus">Charger plus</button>
-    <script src="clonernews.js"></script>
+    <script type="module" src="clonernews.js"></script>
 </body>
 </html>
 

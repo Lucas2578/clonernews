@@ -19,6 +19,9 @@ fetch(topStoriesUrl)
     })
     }) */
 
+import { getDatas } from "./services/getDatas.js"
+import vars from "./utils/variables.js"
+
 let currentIndex = 0          // où commencer à récupérer les posts
 const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
 let allIds = []               // tableau global des IDs
@@ -59,30 +62,61 @@ allPosts.forEach(post => {
 }) */
 
 async function addList() {
-    const allPosts = await fetchNewStories()
+  const filterType = document.querySelector("#filterType")
+  const selectedValue = filterType.value || "story"
+  const loading = document.getElementById("loading")
+  const tbody = document.querySelector("#postsTable tbody")
 
-    const tbody = document.querySelector("#postsTable tbody")
+  loading.style.display = "block"
+  clearDisplayDatas()
+  
+  try {
+    const allPosts = await getDatas(selectedValue)
+    
+    loading.style.display = "none"
 
+    // Afficher les données (sans vérification ici)
     allPosts.forEach(post => {
-        const tr = document.createElement("tr")
-        const tdAuthor = document.createElement("td")
-        tdAuthor.textContent = post.by
+      const tr = document.createElement("tr")
+      const tdAuthor = document.createElement("td")
+      tdAuthor.textContent = post.by
 
-        const tdTitle = document.createElement("td")
-        tdTitle.textContent = post.title
+      const tdTitle = document.createElement("td")
+      tdTitle.textContent = post.title
 
-        const tdType = document.createElement("td")
-        tdType.textContent = post.type
+      const tdType = document.createElement("td")
+      tdType.textContent = post.type
 
-        tr.appendChild(tdAuthor)
-        tr.appendChild(tdTitle)
-        tr.appendChild(tdType)
+      tr.appendChild(tdAuthor)
+      tr.appendChild(tdTitle)
+      tr.appendChild(tdType)
 
-        tbody.appendChild(tr)
+      tbody.appendChild(tr)
     })
+    
+  } catch (error) {
+    loading.style.display = "none"
+    
+    if (error.message === "trop de tentatives") {
+      tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+    } else {
+      tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+      console.error('Erreur:', error)
+    }
+  }
 }
 
-addList()
+function clearDisplayDatas() {
+  const tbody = document.querySelector("tbody")
+  tbody.innerHTML = ''  // Plus simple que la boucle while
+}
+
+// Wait to dom loaded for get datas and add list
+document.addEventListener("DOMContentLoaded", () => {
+    addList()
+    const filterType = document.querySelector("#filterType")
+    filterType.addEventListener("change", addList)
+})
 
 // .addEventListener(...) : quand un certain événement se produit sur cet élément, exécute cette fonction.
 const button = document.getElementById("chargerPlus")

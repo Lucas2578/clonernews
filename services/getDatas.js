@@ -8,7 +8,7 @@ async function getDatas(type) {
         case "poll":
             // No end point for get polls, use noTypeGet
             // Improve possibility: create a dummy for polls
-            attemptToGetItem(type)
+            await attemptToGetItem(type)
             return
         case "story":
             urlAPI += vars.NEW_STORY_API
@@ -17,7 +17,7 @@ async function getDatas(type) {
             urlAPI += vars.NEW_JOB_API
             break
         default:
-            attemptToGetItem(type)
+            await attemptToGetItem(type)
             return
     }
 
