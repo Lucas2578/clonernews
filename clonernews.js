@@ -143,6 +143,15 @@ function displayPostInfo(post) {
   const postDiv = document.getElementById('postInfos');
   postDiv.classList.remove('hidden');
 
+  // hide rest of page
+  const postsTable = document.getElementById('postsTable');
+  postsTable.classList.add('hidden');
+  const chargerPlus = document.getElementById('chargerPlus');
+  chargerPlus.setAttribute('disabled', '');
+  const filterType = document.getElementById('filterType');
+  filterType.classList.add('hidden');
+  
+
   // fetch and inject post data into post div
   fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
     .then(response => {
@@ -188,6 +197,9 @@ function displayPostInfo(post) {
         
       document.getElementById('closeBtn').addEventListener('click', () => {
         postDiv.classList.add('hidden');
+        postsTable.classList.remove('hidden');  
+        chargerPlus.removeAttribute('disabled');
+        filterType.classList.remove('hidden');
       })
 
       getComments(data.kids)
