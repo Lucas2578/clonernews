@@ -1,20 +1,23 @@
-const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
-const numberOfPosts = 5
+const storiesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json" // Url de l' Api pour les top stories
 
-// Récupération de la liste d'ID
-// .then, sert à enchaîner ce qu'on fait avec les données une fois qu'elles sont là , sans bloquer le reste du code (asynchrone)
-fetch(topStoriesUrl)
-    .then(response => response.json()) // On transforme la réponse en JSON
-    .then(id => {
-         const firstId = id.slice(0, numberOfPosts)
+// 1. Récupérer la liste des ids
+const response = await fetch(storiesUrl);
+const ids = await response.json();
+const firstFive = ids.slice(0,5);
 
-         // forEach sert à boucler sur tout un tableau sans gérer l'index
-         firstId.forEach(id => {
-      const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
-      fetch(postUrl)
-        .then(response => response.json())
-        .then(post => {
-          console.log(post.title)
-        })
-    })
-    })
+//2. Récupérer les données de chaque item
+let stories = []
+
+for (const id of firstFive) {
+  const reponse2 = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+  const data = await reponse2.json();
+  stories = data.map(story => ({
+  id: story.id,
+  title: story.title,
+  auteur: story.by,
+  }))
+
+}
+
+
+console.log(stories)
