@@ -1,15 +1,16 @@
 import vars from "../utils/variables.js"
-import { getItemPerIdList, attemptToGetItem } from "./getItem.js"
+import { getItemPerIdList, attemptToGetItem, resetIndexes } from "./getItem.js" 
 
-async function getDatas(type) {
+async function getDatas(type, resetPagination = false) {
+    if (resetPagination) {
+        resetIndexes()
+    }
+
     let urlAPI = vars.BASE_API
 
     switch (type) {
         case "poll":
-            // No end point for get polls, use noTypeGet
-            // Improve possibility: create a dummy for polls
-            await attemptToGetItem(type)
-            return
+            return await attemptToGetItem(type)
         case "story":
             urlAPI += vars.NEW_STORY_API
             break
@@ -17,10 +18,8 @@ async function getDatas(type) {
             urlAPI += vars.NEW_JOB_API
             break
         default:
-            await attemptToGetItem(type)
-            return
+            return await attemptToGetItem(type)
     }
-
 
     try {
         const response = await fetch(urlAPI)
