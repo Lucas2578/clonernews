@@ -61,13 +61,20 @@ allPosts.forEach(post => {
 async function addList() {
     const allPosts = await fetchNewStories()
 
-    const container = document.getElementById("posts")
-    const ul = container.querySelector("ul")
+    const tbody = document.querySelector("#postsTable tbody")
 
     allPosts.forEach(post => {
-        const li = document.createElement("li")
-        li.textContent = post.title + " - " + post.by
-        ul.appendChild(li)
+        const tr = document.createElement("tr")
+        const tdAuthor = document.createElement("td")
+        tdAuthor.textContent = post.by
+
+        const tdTitle = document.createElement("td")
+        tdTitle.textContent = post.title
+
+        tr.appendChild(tdAuthor)
+        tr.appendChild(tdTitle)
+
+        tbody.appendChild(tr)
     })
 }
 
