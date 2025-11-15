@@ -71,8 +71,12 @@ async function addList() {
         const tdTitle = document.createElement("td")
         tdTitle.textContent = post.title
 
+        const tdType = document.createElement("td")
+        tdType.textContent = post.type
+
         tr.appendChild(tdAuthor)
         tr.appendChild(tdTitle)
+        tr.appendChild(tdType)
 
         tbody.appendChild(tr)
     })
