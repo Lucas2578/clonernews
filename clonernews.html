@@ -4,26 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ClonerNews</title>
+    <title>ClonerNews</title>
 </head>
 <body>
     <a>ClonerNews</a>
+    <div id="loading" style="display: block;">Chargement en cours...</div>
     <select id="filterType">
-    <option value="all">Tous</option>
-    <option value="story">Stories</option>
-    <option value="job">Jobs</option>
+    <option value="story">story</option>
+    <option value="job">job</option>
+    <option value="poll">poll</option>
 </select>
     <table id="postsTable">
         <thead>
             <tr>
                 <th>Auteur</th>
                 <th>Titre</th>
+                <th>Type</th>
             </tr>
         </thead>
           <tbody>
         </tbody>
     </table>
     <button id="chargerPlus">Charger plus</button>
-    <script src="clonernews.js"></script>
+    <script type="module" src="clonernews.js"></script>
 </body>
 </html>
+
+
 
