@@ -1,4 +1,5 @@
 /* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
+/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
 const numberOfPosts = 5
 
 // Récupération de la liste d'ID
@@ -88,15 +89,28 @@ async function addList(append = false) {
       const tdAuthor = document.createElement("td")
       tdAuthor.textContent = post.by
 
-        const tdTitle = document.createElement("td")
-        tdTitle.textContent = post.title
+      const tdTitle = document.createElement("td")
+      //tdTitle.textContent = post.title
+      const tdLink = document.createElement('a')
+      tdLink.textContent = post.title
+      tdLink.href = "#"
+      tdTitle.appendChild(tdLink)
 
-        const tdType = document.createElement("td")
-        tdType.textContent = post.type
+      // define click event
+      tdLink.addEventListener('click', () => {
+        displayPostInfo(post);
+      });
 
-        tr.appendChild(tdAuthor)
-        tr.appendChild(tdTitle)
-        tr.appendChild(tdType)
+      const tdType = document.createElement("td")
+      tdType.textContent = post.type
+    
+      tr.appendChild(tdAuthor)
+      tr.appendChild(tdTitle)
+      tr.appendChild(tdType)
+
+      tr.setAttribute('id', post.id)
+      tr.setAttribute('class', 'post')
+
 
       tbody.appendChild(tr)
     })
@@ -115,6 +129,45 @@ async function addList(append = false) {
       console.error('Erreur:', error)
     }
   }
+}
+
+function displayPostInfo(post) {
+  console.log(`displaying info of post ${post.id}`);
+
+  // unhide post div
+  const postDiv = document.getElementById('postInfos');
+  postDiv.classList.remove('hidden');
+
+  // fetch and inject post data into post div
+  fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
+    .then(response => {
+      if (!response.ok) {
+        throw `Response status : ${response.status}`;        
+      }
+      return response.json();
+    })
+    .then(data => {
+      let postBase = `
+        <button id="closeBtn">close</button>
+        <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+        <div class="info">
+        by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+        </div>
+        `;
+
+        // WIP post type switch-case
+        switch (post.type) {
+          case 'story':
+            postDiv.innerHTML = postBase + "<br>" + `<a href="${post.url}">Story URL</a>`;
+            break;
+          default:
+            postDiv.innerHTML = postBase + "<br>";
+        }
+        
+        document.getElementById('closeBtn').addEventListener('click', () => {
+          postDiv.classList.add('hidden');
+        })
+    })
 }
 
 function clearDisplayDatas() {
