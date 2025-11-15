@@ -1,4 +1,5 @@
 import vars from "../utils/variables.js"
+import { getDummie } from "./getDummie.js"
 
 let lastIdChecked = null
 let currentIndex = 0 
@@ -40,7 +41,6 @@ async function getLastIdItemCreated() {
 }
 
 async function attemptToGetItem(type, idToCheck = null, attempt = 1) {
-    const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
     
     if (idToCheck === null) {
         if (lastIdChecked === null) {
@@ -65,7 +65,8 @@ async function attemptToGetItem(type, idToCheck = null, attempt = 1) {
 
     if (newItems.length <= 0) {
         if (attempt >= vars.MAX_ATTEMPT_GET_ITEM) {
-            throw new Error("trop de tentatives")
+            const dummyData = await getDummie(type)
+            return [dummyData]
         }
         
         return await attemptToGetItem(type, null, attempt + 1)

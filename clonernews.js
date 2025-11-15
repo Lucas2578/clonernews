@@ -94,6 +94,11 @@ async function addList(append = false) {
       const tdType = document.createElement("td")
       tdType.textContent = post.type
 
+      if (post.isDummy) {
+          tdType.textContent += " (exemple)"
+          tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
+
       tr.appendChild(tdAuthor)
       tr.appendChild(tdTitle)
       tr.appendChild(tdType)
