@@ -152,27 +152,65 @@ function displayPostInfo(post) {
       return response.json();
     })
     .then(data => {
-      let postBase = `
-        <button id="closeBtn">close</button>
-        <div class="title"><a href="#" id="story-title">${data.title}</a></div>
-        <div class="info">
-        by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+        let postBase = `
+    <button id="closeBtn" >close</button>
+    <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+    <div class="info">
+    by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+    </div>
+    `
+        let commentPart = `
+        <div id="comments">
+        <h2>COMMENTS</h2>
         </div>
-        `;
+        `
+      
+      let URLpart = `<a href="${post.url}">URL</a>`;
 
-        // WIP post type switch-case
-        switch (post.type) {
-          case 'story':
-            postDiv.innerHTML = postBase + "<br>" + `<a href="${post.url}">Story URL</a>`;
-            break;
-          default:
-            postDiv.innerHTML = postBase + "<br>";
-        }
+      // WIP post type switch-case
+      switch (post.type) {
+        case 'story':
+          postDiv.innerHTML = postBase + "<br>" + URLpart + "<br>" + commentPart;
+          break;
+        case 'job':
+          postDiv.innerHTML = postBase + "<br>" + URLpart;
+          break;
+        case 'poll':
+          postDiv.innerHTML = postBase + "<br>" + URLpart + "<br>" + commentPart;
+          break;
+      }
         
-        document.getElementById('closeBtn').addEventListener('click', () => {
-          postDiv.classList.add('hidden');
-        })
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        postDiv.classList.add('hidden');
+      })
+
+      getComments(data.kids)
     })
+}
+
+function getComments(commentsIds) {
+  if (!commentsIds) {
+    return "";
+  }
+
+  for (let comment of commentsIds) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let cmts = document.querySelector('#comments');
+        let cmt = document.createElement('div');
+        if (!data.deleted && !data.dead) {
+          cmt.innerHTML = data.by + "<br><br>" + data.text;
+          cmts.append(cmt);
+        }
+      })
+  }
 }
 
 function clearDisplayDatas() {
