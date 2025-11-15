@@ -69,10 +69,17 @@ async function addList() {
         tdAuthor.textContent = post.by
 
         const tdTitle = document.createElement("td")
-        tdTitle.textContent = post.title
 
+        const tdLink = document.createElement('a')
+        tdLink.textContent = post.title
+        tdLink.href = 'post/' + post.id
+
+        tdTitle.appendChild(tdLink)
         tr.appendChild(tdAuthor)
         tr.appendChild(tdTitle)
+
+        tr.setAttribute('id', post.id)
+        tr.setAttribute('class', 'post')
 
         tbody.appendChild(tr)
     })
