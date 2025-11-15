@@ -81,15 +81,15 @@ async function addList() {
       const tdAuthor = document.createElement("td")
       tdAuthor.textContent = post.by
 
-      const tdTitle = document.createElement("td")
-      tdTitle.textContent = post.title
+        const tdTitle = document.createElement("td")
+        tdTitle.textContent = post.title
 
-      const tdType = document.createElement("td")
-      tdType.textContent = post.type
+        const tdType = document.createElement("td")
+        tdType.textContent = post.type
 
-      tr.appendChild(tdAuthor)
-      tr.appendChild(tdTitle)
-      tr.appendChild(tdType)
+        tr.appendChild(tdAuthor)
+        tr.appendChild(tdTitle)
+        tr.appendChild(tdType)
 
       tbody.appendChild(tr)
     })
