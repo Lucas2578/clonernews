@@ -1,4 +1,5 @@
 /* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
+/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
 const numberOfPosts = 5
 
 // Récupération de la liste d'ID
@@ -82,14 +83,21 @@ async function addList() {
       tdAuthor.textContent = post.by
 
       const tdTitle = document.createElement("td")
-      tdTitle.textContent = post.title
+      //tdTitle.textContent = post.title
+      const tdLink = document.createElement('a')
+      tdLink.textContent = post.title
+      tdLink.href = 'post/' + post.id
+      tdTitle.appendChild(tdLink)
 
       const tdType = document.createElement("td")
       tdType.textContent = post.type
-
+    
       tr.appendChild(tdAuthor)
       tr.appendChild(tdTitle)
       tr.appendChild(tdType)
+
+      tr.setAttribute('id', post.id)
+      tr.setAttribute('class', 'post')
 
       tbody.appendChild(tr)
     })
