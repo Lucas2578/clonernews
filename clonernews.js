@@ -164,6 +164,12 @@ function displayPostInfo(post) {
         <h2>COMMENTS</h2>
         </div>
         `
+
+        let pollPart = `
+            <div id="pollsopt">
+            <h2>Options</h2>
+            </div>
+        `
       
       let URLpart = `<a href="${post.url}">URL</a>`;
 
@@ -176,7 +182,7 @@ function displayPostInfo(post) {
           postDiv.innerHTML = postBase + "<br>" + URLpart;
           break;
         case 'poll':
-          postDiv.innerHTML = postBase + "<br>" + URLpart + "<br>" + commentPart;
+          postDiv.innerHTML = postBase + "<br>" + pollPart + "<br>" + commentPart;
           break;
       }
         
@@ -185,6 +191,7 @@ function displayPostInfo(post) {
       })
 
       getComments(data.kids)
+      getPollData(data.parts)
     })
 }
 
@@ -221,6 +228,32 @@ function getComments(commentsIds) {
           cmt.innerHTML = cmt.innerHTML + "<br>";
 
           cmts.append(cmt);
+        }
+      })
+  }
+}
+
+function getPollData(pollID) {
+  if (!pollID) {
+    return;
+  }
+
+  let pollOptions = document.querySelector('#pollsopt');
+
+  for (let options of pollID) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${options}.json`) 
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let pollOpt = document.createElement('div')
+        if (!data.deleted) {
+          pollOpt.innerHTML = data.by + "<br><br>" + data.text + "<br> score: " + data.score;
+          pollOptions.append(pollOpt); 
         }
       })
   }
