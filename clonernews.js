@@ -251,8 +251,27 @@ function getPollData(pollID) {
       })
       .then(data => {
         let pollOpt = document.createElement('div')
-        if (!data.deleted) {
-          pollOpt.innerHTML = data.by + "<br><br>" + data.text + "<br> score: " + data.score;
+        pollOpt.setAttribute('class', 'pollopt')
+        if (!data.deleted) {         
+          let pollOptAuthor = document.createElement('p');
+          pollOptAuthor.setAttribute('class', 'pollopt-author');
+          pollOptAuthor.innerHTML = data.by;
+
+          let pollOptText = document.createElement('p');
+          pollOptText.setAttribute('class', 'pollopt-text');          
+          pollOptText.innerHTML = data.text;
+
+          let pollOptScore = document.createElement('p');
+          pollOptScore.setAttribute('class', 'pollopt-score');
+          pollOptScore.innerHTML = data.score;
+
+
+          pollOpt.innerHTML = "<br>";
+          pollOpt.appendChild(pollOptAuthor);
+          pollOpt.appendChild(pollOptText);
+          pollOpt.appendChild(pollOptScore);
+          pollOpt.innerHTML = pollOpt.innerHTML + "<br>";         
+         
           pollOptions.append(pollOpt); 
         }
       })
