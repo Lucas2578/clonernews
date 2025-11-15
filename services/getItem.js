@@ -1,21 +1,28 @@
 import vars from "../utils/variables.js"
 
+let lastIdChecked = null
+let currentIndex = 0 
+
 async function getItemPerIdList(data) {
     const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
 
+    const start = currentIndex
+    const end = start + vars.NUMBER_ITEM_TO_GET_PER_ATTEMPT
+    
     const dataFormatted = await Promise.all(
-    Object.values(data).slice(0, vars.NUMBER_ITEM_TO_GET_PER_ATTEMPT).map(async (id) => {
-        const response = await fetch(urlAPI + id + vars.RETURN_TYPE_API)
-        return await response.json()
-    })
+        Object.values(data).slice(start, end).map(async (id) => {
+            const response = await fetch(urlAPI + id + vars.RETURN_TYPE_API)
+            return await response.json()
+        })
     )
+
+    currentIndex = end
 
     return dataFormatted
 }
 
 async function getItemPerId(id) {
     const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API + id + vars.RETURN_TYPE_API
-
 
     const response = await fetch(urlAPI)
     const data = await response.json()
@@ -35,9 +42,11 @@ async function getLastIdItemCreated() {
 async function attemptToGetItem(type, idToCheck = null, attempt = 1) {
     const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
     
-    // Si pas d'ID fourni, récupérer le dernier ID
     if (idToCheck === null) {
-        idToCheck = await getLastIdItemCreated()
+        if (lastIdChecked === null) {
+            lastIdChecked = await getLastIdItemCreated()
+        }
+        idToCheck = lastIdChecked
     }
     
     let maxAttempt = vars.NUMBER_ITEM_TO_GET_PER_ATTEMPT
@@ -50,6 +59,8 @@ async function attemptToGetItem(type, idToCheck = null, attempt = 1) {
         maxAttempt--
     }
 
+    lastIdChecked = idToCheck
+
     let newItems = searchTypeItem(items, type)
 
     if (newItems.length <= 0) {
@@ -57,7 +68,7 @@ async function attemptToGetItem(type, idToCheck = null, attempt = 1) {
             throw new Error("trop de tentatives")
         }
         
-        return await attemptToGetItem(type, idToCheck, attempt + 1)
+        return await attemptToGetItem(type, null, attempt + 1)
     } else {
         console.log(newItems)
         return newItems
@@ -78,4 +89,9 @@ function searchTypeItem(items, type) {
     return newItems
 }
 
-export {getItemPerId, searchTypeItem, attemptToGetItem, getItemPerIdList};
+function resetIndexes() {
+    lastIdChecked = null
+    currentIndex = 0
+}
+
+export {getItemPerId, searchTypeItem, attemptToGetItem, getItemPerIdList, resetIndexes};

@@ -61,22 +61,29 @@ allPosts.forEach(post => {
     ul.appendChild(li)
 }) */
 
-async function addList() {
+let allPosts = []
+
+async function addList(append = false) {
   const filterType = document.querySelector("#filterType")
   const selectedValue = filterType.value || "story"
   const loading = document.getElementById("loading")
   const tbody = document.querySelector("#postsTable tbody")
 
   loading.style.display = "block"
-  clearDisplayDatas()
+  
+  if (!append) {
+    clearDisplayDatas()
+    allPosts = []
+  }
   
   try {
-    const allPosts = await getDatas(selectedValue)
+    const newPosts = await getDatas(selectedValue, !append)
+    
+    allPosts = [...allPosts, ...newPosts]
     
     loading.style.display = "none"
 
-    // Afficher les données (sans vérification ici)
-    allPosts.forEach(post => {
+    newPosts.forEach(post => {
       const tr = document.createElement("tr")
       const tdAuthor = document.createElement("td")
       tdAuthor.textContent = post.by
@@ -98,9 +105,13 @@ async function addList() {
     loading.style.display = "none"
     
     if (error.message === "trop de tentatives") {
-      tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
     } else {
-      tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+      }
       console.error('Erreur:', error)
     }
   }
@@ -108,16 +119,16 @@ async function addList() {
 
 function clearDisplayDatas() {
   const tbody = document.querySelector("tbody")
-  tbody.innerHTML = ''  // Plus simple que la boucle while
+  tbody.innerHTML = ''
 }
 
 // Wait to dom loaded for get datas and add list
 document.addEventListener("DOMContentLoaded", () => {
-    addList()
+    addList(false)
     const filterType = document.querySelector("#filterType")
-    filterType.addEventListener("change", addList)
+    filterType.addEventListener("change", () => addList(false))
 })
 
-// .addEventListener(...) : quand un certain événement se produit sur cet élément, exécute cette fonction.
+// Charger plus : on ajoute au contenu existant
 const button = document.getElementById("chargerPlus")
-button.addEventListener("click", addList)
+button.addEventListener("click", () => addList(true))
