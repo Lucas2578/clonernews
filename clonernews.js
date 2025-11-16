@@ -230,12 +230,17 @@ function getComments(commentsIds) {
           cmtAuthor.setAttribute('class', 'comment-author');
           cmtAuthor.innerHTML = data.by;
 
+          let cmtTime = document.createElement('p');
+          cmtTime.setAttribute('class', 'comment-time');                
+          cmtTime.innerHTML = getTimeBy(data.time) + " ago";
+
           let cmtText = document.createElement('p')
           cmtText.setAttribute('class', 'comment-text');
           cmtText.innerHTML = data.text
     
           cmt.innerHTML = "<br>";
           cmt.appendChild(cmtAuthor);
+          cmt.appendChild(cmtTime);
           cmt.appendChild(cmtText);
           cmt.innerHTML = cmt.innerHTML + "<br>";
 
@@ -243,6 +248,21 @@ function getComments(commentsIds) {
         }
       })
   }
+}
+
+function getTimeBy(timeStamp) {
+  let dateObj = new Date(timeStamp * 1000);
+  let utcString = dateObj.toUTCString();  
+  let endTime = new Date();
+  const timeDiff = endTime - dateObj;
+  const secDiff = Math.floor(timeDiff / 1000);
+
+  if (secDiff < 3600) {
+    return Math.floor(secDiff / 60) + " minute(s)";
+  } else {
+    return Math.floor(secDiff / 3600) + " hour(s)";
+  }
+
 }
 
 function getPollData(pollID) {
