@@ -273,7 +273,9 @@ function getTimeBy(timeStamp) {
   const timeDiff = endTime - dateObj;
   const secDiff = Math.floor(timeDiff / 1000);
 
-  if (secDiff < 3600) {
+  if (secDiff < 60) {
+    return secDiff + " second(s)";
+  } else if (secDiff < 3600) {
     return Math.floor(secDiff / 60) + " minute(s)";
   } else if (secDiff < 86400) {
     return Math.floor(secDiff / 3600) + " hour(s)";
