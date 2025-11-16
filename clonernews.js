@@ -275,8 +275,10 @@ function getTimeBy(timeStamp) {
 
   if (secDiff < 3600) {
     return Math.floor(secDiff / 60) + " minute(s)";
-  } else {
+  } else if (secDiff < 86400) {
     return Math.floor(secDiff / 3600) + " hour(s)";
+  } else {
+    return Math.floor(secDiff / 86400) + " day(s)";
   }
 
 }
