@@ -181,8 +181,9 @@ async function updateData() {
             tr.children[2].textContent = post.type;
           }
         });
-        };
-      }
+        hasUpdate = true;
+      };
+    }
 
     if (hasUpdate) {
       const notification = document.getElementById('liveNotification');
@@ -370,13 +371,22 @@ function clearDisplayDatas() {
   tbody.innerHTML = ''
 }
 
+function startLiveUpdates() {
+  if (updateInterval) clearInterval(updateInterval);
+  updateInterval = setInterval(updateData, 5000);
+}
+
+
 // Wait to dom loaded for get datas and add list
 document.addEventListener("DOMContentLoaded", () => {
     addList(false)
+    startLiveUpdates(); 
     const filterType = document.querySelector("#filterType")
-    filterType.addEventListener("change", () => addList(false))
-    setInterval(startLiveData, 5000);
-})
+    filterType.addEventListener("change", () => {
+      addList(false);
+      startLiveUpdates();
+    });
+});
 
 // Charger plus : on ajoute au contenu existant
 const button = document.getElementById("chargerPlus")
