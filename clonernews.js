@@ -81,6 +81,7 @@ async function addList(append = false) {
     const newPosts = await getDatas(selectedValue, !append)
     
     allPosts = [...allPosts, ...newPosts]
+    console.log(allPosts)
     
     loading.style.display = "none"
 
