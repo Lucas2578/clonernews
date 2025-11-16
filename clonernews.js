@@ -1,23 +1,192 @@
-const storiesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json" // Url de l' Api pour les top stories
+/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
+/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
+const numberOfPosts = 5
 
-// 1. Récupérer la liste des ids
-const response = await fetch(storiesUrl);
-const ids = await response.json();
-const firstFive = ids.slice(0,5);
+// Récupération de la liste d'ID
+// .then, sert à enchaîner ce qu'on fait avec les données une fois qu'elles sont là , sans bloquer le reste du code (asynchrone)
+fetch(topStoriesUrl)
+    .then(response => response.json()) // On transforme la réponse en JSON
+    .then(id => {
+         const firstId = id.slice(0, numberOfPosts)
 
-//2. Récupérer les données de chaque item
-let stories = []
+         // forEach sert à boucler sur tout un tableau sans gérer l'index
+         firstId.forEach(id => {
+      const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
+      fetch(postUrl)
+        .then(response => response.json())
+        .then(post => {
+          console.log(post.title)
+        })
+    })
+    }) */
 
-for (const id of firstFive) {
-  const reponse2 = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
-  const data = await reponse2.json();
-  stories = data.map(story => ({
-  id: story.id,
-  title: story.title,
-  auteur: story.by,
-  }))
+import { getDatas } from "./services/getDatas.js"
+import vars from "./utils/variables.js"
 
+let currentIndex = 0          // où commencer à récupérer les posts
+const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
+let allIds = []               // tableau global des IDs
+
+async function fetchNewStories() {
+    if (allIds.length === 0) {
+    const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
+    const response = await fetch(newStoriesUrl)
+    allIds = await response.json()
+    }
+    const idsToFetch = allIds.slice(currentIndex, currentIndex + postsPerPage)
+    const postsPromises = idsToFetch.map(async (id) => {
+    const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
+    const res = await fetch(postUrl)
+    return await res.json()
+  })
+  const cachedPosts = await Promise.all(postsPromises)
+  currentIndex = currentIndex + postsPerPage
+  return cachedPosts
 }
 
 
-console.log(stories)
+/* const allPosts = await fetchNewStories()
+//console.log(allPosts)
+
+allPosts.forEach(post => {
+  console.log(post.title + "  +  " + post.type )
+  //console.log(post.type)
+})
+
+const container = document.getElementById("posts")
+const ul = container.querySelector("ul")
+
+allPosts.forEach(post => {
+    const li = document.createElement("li")
+    li.textContent = post.title + " - " + post.by
+    ul.appendChild(li)
+}) */
+
+let allPosts = []
+
+async function addList(append = false) {
+  const filterType = document.querySelector("#filterType")
+  const selectedValue = filterType.value || "story"
+  const loading = document.getElementById("loading")
+  const tbody = document.querySelector("#postsTable tbody")
+
+  loading.style.display = "block"
+  
+  if (!append) {
+    clearDisplayDatas()
+    allPosts = []
+  }
+  
+  try {
+    const newPosts = await getDatas(selectedValue, !append)
+    
+    allPosts = [...allPosts, ...newPosts]
+    
+    loading.style.display = "none"
+
+    newPosts.forEach(post => {
+      const tr = document.createElement("tr")
+      const tdAuthor = document.createElement("td")
+      tdAuthor.textContent = post.by
+
+      const tdTitle = document.createElement("td")
+      //tdTitle.textContent = post.title
+      const tdLink = document.createElement('a')
+      tdLink.textContent = post.title
+      tdLink.href = "#"
+      tdTitle.appendChild(tdLink)
+
+      // define click event
+      tdLink.addEventListener('click', () => {
+        displayPostInfo(post);
+      });
+
+      const tdType = document.createElement("td")
+      tdType.textContent = post.type
+
+      if (post.isDummy) {
+          tdType.textContent += " (exemple)"
+          tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
+
+      tr.appendChild(tdAuthor)
+      tr.appendChild(tdTitle)
+      tr.appendChild(tdType)
+
+      tr.setAttribute('id', post.id)
+      tr.setAttribute('class', 'post')
+
+
+      tbody.appendChild(tr)
+    })
+    
+  } catch (error) {
+    loading.style.display = "none"
+    
+    if (error.message === "trop de tentatives") {
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
+    } else {
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+      }
+      console.error('Erreur:', error)
+    }
+  }
+}
+
+function displayPostInfo(post) {
+  console.log(`displaying info of post ${post.id}`);
+
+  // unhide post div
+  const postDiv = document.getElementById('postInfos');
+  postDiv.classList.remove('hidden');
+
+  // fetch and inject post data into post div
+  fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
+    .then(response => {
+      if (!response.ok) {
+        throw `Response status : ${response.status}`;        
+      }
+      return response.json();
+    })
+    .then(data => {
+      let postBase = `
+        <button id="closeBtn">close</button>
+        <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+        <div class="info">
+        by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+        </div>
+        `;
+
+        // WIP post type switch-case
+        switch (post.type) {
+          case 'story':
+            postDiv.innerHTML = postBase + "<br>" + `<a href="${post.url}">Story URL</a>`;
+            break;
+          default:
+            postDiv.innerHTML = postBase + "<br>";
+        }
+        
+        document.getElementById('closeBtn').addEventListener('click', () => {
+          postDiv.classList.add('hidden');
+        })
+    })
+}
+
+function clearDisplayDatas() {
+  const tbody = document.querySelector("tbody")
+  tbody.innerHTML = ''
+}
+
+// Wait to dom loaded for get datas and add list
+document.addEventListener("DOMContentLoaded", () => {
+    addList(false)
+    const filterType = document.querySelector("#filterType")
+    filterType.addEventListener("change", () => addList(false))
+})
+
+// Charger plus : on ajoute au contenu existant
+const button = document.getElementById("chargerPlus")
+button.addEventListener("click", () => addList(true))
