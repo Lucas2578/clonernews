@@ -207,12 +207,14 @@ function displayPostInfo(post) {
     })
 }
 
-function getComments(commentsIds) {
+async function getComments(commentsIds) {
   if (!commentsIds) {
     return "";
   }
 
-  for (let comment of commentsIds) {
+  const orderedIds = await sortIdsByNewest(commentsIds);
+
+  for (let comment of orderedIds) {
     fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
       .then(response => {
         if (!response.ok) {
@@ -248,6 +250,20 @@ function getComments(commentsIds) {
         }
       })
   }
+}
+
+async function fetchItem(id) {
+  const res = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+  if (!res.ok) throw new Error(`Failed to fetch item ${id}`);
+  return res.json();
+}
+
+async function sortIdsByNewest(ids) {
+  const items = await Promise.all(ids.map(fetchItem));
+  const sorted = items
+    .filter(item => item)
+    .sort((a, b) => b.time - a.time);
+  return sorted.map(item => item.id);
 }
 
 function getTimeBy(timeStamp) {
