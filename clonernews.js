@@ -143,6 +143,15 @@ function displayPostInfo(post) {
   const postDiv = document.getElementById('postInfos');
   postDiv.classList.remove('hidden');
 
+  // hide rest of page
+  const postsTable = document.getElementById('postsTable');
+  postsTable.classList.add('hidden');
+  const chargerPlus = document.getElementById('chargerPlus');
+  chargerPlus.setAttribute('disabled', '');
+  const filterType = document.getElementById('filterType');
+  filterType.classList.add('hidden');
+  
+
   // fetch and inject post data into post div
   fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
     .then(response => {
@@ -152,27 +161,133 @@ function displayPostInfo(post) {
       return response.json();
     })
     .then(data => {
-      let postBase = `
-        <button id="closeBtn">close</button>
-        <div class="title"><a href="#" id="story-title">${data.title}</a></div>
-        <div class="info">
-        by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+        let postBase = `
+    <button id="closeBtn" >close</button>
+    <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+    <div class="info">
+    by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+    </div>
+    `
+        let commentPart = `
+        <div id="comments">
+        <h2>COMMENTS</h2>
         </div>
-        `;
+        `
 
-        // WIP post type switch-case
-        switch (post.type) {
-          case 'story':
-            postDiv.innerHTML = postBase + "<br>" + `<a href="${post.url}">Story URL</a>`;
-            break;
-          default:
-            postDiv.innerHTML = postBase + "<br>";
-        }
+        let pollPart = `
+            <div id="pollsopt">
+            <h2>Options</h2>
+            </div>
+        `
+      
+      let URLpart = `<a href="${post.url}">URL</a>`;
+
+      // WIP post type switch-case
+      switch (post.type) {
+        case 'story':
+          postDiv.innerHTML = postBase + "<br>" + URLpart + "<br>" + commentPart;
+          break;
+        case 'job':
+          postDiv.innerHTML = postBase + "<br>" + URLpart;
+          break;
+        case 'poll':
+          postDiv.innerHTML = postBase + "<br>" + pollPart + "<br>" + commentPart;
+          break;
+      }
         
-        document.getElementById('closeBtn').addEventListener('click', () => {
-          postDiv.classList.add('hidden');
-        })
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        postDiv.classList.add('hidden');
+        postsTable.classList.remove('hidden');  
+        chargerPlus.removeAttribute('disabled');
+        filterType.classList.remove('hidden');
+      })
+
+      getComments(data.kids)
+      getPollData(data.parts)
     })
+}
+
+function getComments(commentsIds) {
+  if (!commentsIds) {
+    return "";
+  }
+
+  for (let comment of commentsIds) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let cmts = document.querySelector('#comments');
+        let cmt = document.createElement('div');
+        cmt.setAttribute('class', 'comment');
+        if (!data.deleted && !data.dead) {          
+          let cmtAuthor = document.createElement('p')
+          cmtAuthor.setAttribute('class', 'comment-author');
+          cmtAuthor.innerHTML = data.by;
+
+          let cmtText = document.createElement('p')
+          cmtText.setAttribute('class', 'comment-text');
+          cmtText.innerHTML = data.text
+    
+          cmt.innerHTML = "<br>";
+          cmt.appendChild(cmtAuthor);
+          cmt.appendChild(cmtText);
+          cmt.innerHTML = cmt.innerHTML + "<br>";
+
+          cmts.append(cmt);
+        }
+      })
+  }
+}
+
+function getPollData(pollID) {
+  if (!pollID) {
+    return;
+  }
+
+  let pollOptions = document.querySelector('#pollsopt');
+
+  for (let options of pollID) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${options}.json`) 
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let pollOpt = document.createElement('div')
+        pollOpt.setAttribute('class', 'pollopt')
+        if (!data.deleted) {         
+          let pollOptAuthor = document.createElement('p');
+          pollOptAuthor.setAttribute('class', 'pollopt-author');
+          pollOptAuthor.innerHTML = data.by;
+
+          let pollOptText = document.createElement('p');
+          pollOptText.setAttribute('class', 'pollopt-text');          
+          pollOptText.innerHTML = data.text;
+
+          let pollOptScore = document.createElement('p');
+          pollOptScore.setAttribute('class', 'pollopt-score');
+          pollOptScore.innerHTML = data.score;
+
+
+          pollOpt.innerHTML = "<br>";
+          pollOpt.appendChild(pollOptAuthor);
+          pollOpt.appendChild(pollOptText);
+          pollOpt.appendChild(pollOptScore);
+          pollOpt.innerHTML = pollOpt.innerHTML + "<br>";         
+         
+          pollOptions.append(pollOpt); 
+        }
+      })
+  }
 }
 
 function clearDisplayDatas() {
