@@ -1,16 +1,20 @@
 import vars from "../utils/variables.js"
 import { getItemPerIdList, attemptToGetItem, resetIndexes } from "./getItem.js" 
 
+// point central pour récupérer et préparer les données depuis l'API ou depuis une liste d'IDs.
+// Retourne un tableau d’objets, où chaque objet correspond à un item complet (id, title, type, url, etc...)
 async function getDatas(type, resetPagination = false) {
+    // Réinitialise les index si demandé (utile pour relancer la récupération depuis le début)
     if (resetPagination) {
         resetIndexes()
     }
 
     let urlAPI = vars.BASE_API
 
+    // Détermine l'URL ou la méthode de récupération selon le type d'item
     switch (type) {
         case "poll":
-            return await attemptToGetItem(type)
+            return await attemptToGetItem(type) // récupérés avec attemptToGetItem car ce type nécessite parfois plusieurs essais et un fallback sur des données factices si aucun item n’est trouvé
         case "story":
             urlAPI += vars.NEW_STORY_API
             break

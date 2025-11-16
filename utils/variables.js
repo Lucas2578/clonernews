@@ -1,3 +1,4 @@
+// centralisation de toutes les URL de l'API Hacker News ( + quelques paramètres et données factices )
 const BASE_API = "https://hacker-news.firebaseio.com/v0"
 const RETURN_TYPE_API = ".json"
 const NEW_STORY_API = `/newstories/${RETURN_TYPE_API}`
@@ -15,6 +16,7 @@ const DUMMY_STORY_API = `${BASE_API}${INDIVIDUAL_ITEM_API}${DUMMY_STORY_ID}${RET
 const DUMMY_JOB_API = `${BASE_API}${INDIVIDUAL_ITEM_API}${DUMMY_JOB_ID}${RETURN_TYPE_API}`
 const DUMMY_POLL_API = `${BASE_API}${INDIVIDUAL_ITEM_API}${DUMMY_POLL_ID}${RETURN_TYPE_API}`
 
+// permet de rendre visibles et d'utiliser ces constantes dans d'autres fichiers
 export default {
     BASE_API,
     RETURN_TYPE_API,
