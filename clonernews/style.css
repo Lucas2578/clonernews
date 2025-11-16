@@ -1,0 +1,263 @@
+:root {
+    --primary-color: #5b7bd5;
+    --bg-main: #ffffff;
+    --bg-gray: #f5f5f5;
+    --text-dark: #333;
+    --text-gray: #666;
+    --border: #ddd;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg-main);
+    padding: 20px;
+    color: var(--text-dark);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Header */
+body > a {
+    display: block;
+    background: var(--primary-color);
+    color: white;
+    padding: 12px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Loading */
+#loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-gray);
+}
+
+/* Filter */
+#filterType {
+    padding: 8px 12px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border);
+    font-size: 1rem;
+    background: white;
+}
+
+/* Table */
+#postsTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+}
+
+#postsTable th {
+    padding: 10px;
+    background: var(--bg-gray);
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+}
+
+#postsTable td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+#postsTable tbody tr:hover {
+    background: var(--bg-gray);
+}
+
+#postsTable td a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+#postsTable td a:hover {
+    text-decoration: underline;
+}
+
+#postsTable td:first-child {
+    color: var(--text-gray);
+}
+
+#postsTable td:last-child {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+}
+
+/* Button */
+#chargerPlus {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+#chargerPlus:hover {
+    opacity: 0.9;
+}
+
+#chargerPlus:disabled {
+    opacity: 0.5;
+}
+
+/* Post Details */
+#postInfos {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+}
+
+#closeBtn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 6px 15px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+#closeBtn:hover {
+    opacity: 0.9;
+}
+
+.title {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.title a {
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.info {
+    margin-bottom: 15px;
+    color: var(--text-gray);
+    font-size: 0.95rem;
+}
+
+#story-author {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+#story-score {
+    color: #27ae60;
+    font-weight: 600;
+}
+
+#type {
+    background: var(--bg-gray);
+    padding: 2px 8px;
+    border-radius: 3px;
+}
+
+a[href*="http"] {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    margin-top: 10px;
+}
+
+a[href*="http"]:hover {
+    opacity: 0.9;
+}
+
+/* Comments */
+#comments {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--bg-gray);
+}
+
+#comments h2 {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.comment {
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--primary-color);
+}
+
+.comment-author {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--primary-color);
+}
+
+.comment-text {
+    color: var(--text-dark);
+}
+
+/* Polls */
+#pollsopt {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff9e6;
+}
+
+#pollsopt h2 {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.pollopt {
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid #f39c12;
+}
+
+.pollopt-author {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #f39c12;
+}
+
+.pollopt-text {
+    margin-bottom: 5px;
+}
+
+.pollopt-score {
+    color: #27ae60;
+    font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    #postsTable td:first-child {
+        display: none;
+    }
+}

@@ -1,0 +1,292 @@
+import { getDatas } from "./services/getDatas.js"
+import vars from "./utils/variables.js"
+
+let currentIndex = 0          // où commencer à récupérer les posts
+const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
+let allIds = []               // tableau global des IDs
+
+// Fonction pour récupérer les dernières stories depuis Hacker News
+// Retourne un tableau d'objets complets
+async function fetchNewStories() {
+    if (allIds.length === 0) {
+    const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
+    const response = await fetch(newStoriesUrl)
+    allIds = await response.json()
+    }
+
+    // Sélection des IDs à récupérer pour la page courante
+    const idsToFetch = allIds.slice(currentIndex, currentIndex + postsPerPage)
+
+    // Récupération des objets complets pour chaque Id
+    const postsPromises = idsToFetch.map(async (id) => {
+    const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
+    const res = await fetch(postUrl)
+    return await res.json()
+  })
+  const cachedPosts = await Promise.all(postsPromises)
+  currentIndex = currentIndex + postsPerPage
+  return cachedPosts
+}
+
+let allPosts = []
+
+// Fonction principale pour afficher la liste des posts dans le tableau HTML
+async function addList(append = false) {
+  const filterType = document.querySelector("#filterType")
+  const selectedValue = filterType.value || "story"
+  const loading = document.getElementById("loading")
+  const tbody = document.querySelector("#postsTable tbody")
+
+  loading.style.display = "block"
+  
+  if (!append) {
+    clearDisplayDatas()
+    allPosts = []
+  }
+  
+  try {
+    // Récupère les posts via la fonction getDatas selon le type sélectionné
+    const newPosts = await getDatas(selectedValue, !append)
+    
+    allPosts = [...allPosts, ...newPosts]
+    
+    loading.style.display = "none"
+
+    // Pour chaque post, création d'une ligne dans le tableau HTML
+    newPosts.forEach(post => {
+      const tr = document.createElement("tr")
+      const tdAuthor = document.createElement("td")
+      tdAuthor.textContent = post.by
+
+      const tdTitle = document.createElement("td")
+      //tdTitle.textContent = post.title
+      const tdLink = document.createElement('a')
+      tdLink.textContent = post.title
+      tdLink.href = "#"
+      tdTitle.appendChild(tdLink)
+
+      // define click event
+      tdLink.addEventListener('click', () => {
+        displayPostInfo(post);
+      });
+
+      const tdType = document.createElement("td")
+      tdType.textContent = post.type
+
+      // Si c'est un dummy, indique qu'il s'agit d'un exemple
+      if (post.isDummy) {
+          tdType.textContent += " (exemple)"
+          tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
+
+      tr.appendChild(tdAuthor)
+      tr.appendChild(tdTitle)
+      tr.appendChild(tdType)
+
+      tr.setAttribute('id', post.id)
+      tr.setAttribute('class', 'post')
+
+
+      tbody.appendChild(tr)
+    })
+    
+  } catch (error) {
+    loading.style.display = "none"
+    
+    if (error.message === "trop de tentatives") {
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+      }
+    } else {
+      if (!append) {
+        tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+      }
+      console.error('Erreur:', error)
+    }
+  }
+}
+
+// Fonction pour afficher les détails d'un post sélectionné
+function displayPostInfo(post) {
+  console.log(`displaying info of post ${post.id}`);
+
+  // unhide post div
+  const postDiv = document.getElementById('postInfos');
+  postDiv.classList.remove('hidden');
+
+  // hide rest of page
+  const postsTable = document.getElementById('postsTable');
+  postsTable.classList.add('hidden');
+  const chargerPlus = document.getElementById('chargerPlus');
+  chargerPlus.setAttribute('disabled', '');
+  const filterType = document.getElementById('filterType');
+  filterType.classList.add('hidden');
+  
+
+  // fetch and inject post data into post div
+  fetch(`https://hacker-news.firebaseio.com/v0/item/${post.id}.json`)
+    .then(response => {
+      if (!response.ok) {
+        throw `Response status : ${response.status}`;        
+      }
+      return response.json();
+    })
+    .then(data => {
+        let postBase = `
+    <button id="closeBtn" >close</button>
+    <div class="title"><a href="#" id="story-title">${data.title}</a></div>
+    <div class="info">
+    by <span id="story-author">${data.by}</span> | Score: <span id="story-score">${data.score}</span> | type: <span id="type">${data.type}</span>
+    </div>
+    `
+        let commentPart = `
+        <div id="comments">
+        <h2>COMMENTS</h2>
+        </div>
+        `
+
+        let pollPart = `
+            <div id="pollsopt">
+            <h2>Options</h2>
+            </div>
+        `
+      
+      let URLpart = `<a href="${post.url}">URL</a>`;
+
+      // WIP post type switch-case
+      switch (post.type) {
+        case 'story':
+          postDiv.innerHTML = postBase + "<br>" + URLpart + "<br>" + commentPart;
+          break;
+        case 'job':
+          postDiv.innerHTML = postBase + "<br>" + URLpart;
+          break;
+        case 'poll':
+          postDiv.innerHTML = postBase + "<br>" + pollPart + "<br>" + commentPart;
+          break;
+      }
+        
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        postDiv.classList.add('hidden');
+        postsTable.classList.remove('hidden');  
+        chargerPlus.removeAttribute('disabled');
+        filterType.classList.remove('hidden');
+      })
+
+      // Ajout: fermeture avec la touche Escape
+      const escapeHandler = (e) => {
+        if (e.key === 'Escape') {
+          postDiv.classList.add('hidden');
+          postsTable.classList.remove('hidden');  
+          chargerPlus.removeAttribute('disabled');
+          filterType.classList.remove('hidden');
+          document.removeEventListener('keydown', escapeHandler);
+        }
+      };
+      document.addEventListener('keydown', escapeHandler);
+
+      getComments(data.kids)
+      getPollData(data.parts)
+    })
+}
+
+// Récupère les commentaires d'un post et les injecte dans le DOM
+function getComments(commentsIds) {
+  if (!commentsIds) {
+    return "";
+  }
+
+  for (let comment of commentsIds) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let cmts = document.querySelector('#comments');
+        let cmt = document.createElement('div');
+        cmt.setAttribute('class', 'comment');
+        if (!data.deleted && !data.dead) {          
+          let cmtAuthor = document.createElement('p')
+          cmtAuthor.setAttribute('class', 'comment-author');
+          cmtAuthor.innerHTML = data.by;
+
+          let cmtText = document.createElement('p')
+          cmtText.setAttribute('class', 'comment-text');
+          cmtText.innerHTML = data.text
+    
+          cmt.innerHTML = "<br>";
+          cmt.appendChild(cmtAuthor);
+          cmt.appendChild(cmtText);
+          cmt.innerHTML = cmt.innerHTML + "<br>";
+
+          cmts.append(cmt);
+        }
+      })
+  }
+}
+
+// Récupère les données d'un poll et les injecte dans le DOM
+function getPollData(pollID) {
+  if (!pollID) {
+    return;
+  }
+
+  let pollOptions = document.querySelector('#pollsopt');
+
+  for (let options of pollID) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${options}.json`) 
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let pollOpt = document.createElement('div')
+        pollOpt.setAttribute('class', 'pollopt')
+        if (!data.deleted) {         
+          let pollOptAuthor = document.createElement('p');
+          pollOptAuthor.setAttribute('class', 'pollopt-author');
+          pollOptAuthor.innerHTML = data.by;
+
+          let pollOptText = document.createElement('p');
+          pollOptText.setAttribute('class', 'pollopt-text');          
+          pollOptText.innerHTML = data.text;
+
+          let pollOptScore = document.createElement('p');
+          pollOptScore.setAttribute('class', 'pollopt-score');
+          pollOptScore.innerHTML = data.score;
+
+
+          pollOpt.innerHTML = "<br>";
+          pollOpt.appendChild(pollOptAuthor);
+          pollOpt.appendChild(pollOptText);
+          pollOpt.appendChild(pollOptScore);
+          pollOpt.innerHTML = pollOpt.innerHTML + "<br>";         
+         
+          pollOptions.append(pollOpt); 
+        }
+      })
+  }
+}
+
+function clearDisplayDatas() {
+  const tbody = document.querySelector("tbody")
+  tbody.innerHTML = ''
+}
+
+// Wait to dom loaded for get datas and add list
+document.addEventListener("DOMContentLoaded", () => {
+    addList(false)
+    const filterType = document.querySelector("#filterType")
+    filterType.addEventListener("change", () => addList(false))
+})
+
+// Charger plus : on ajoute au contenu existant
+const button = document.getElementById("chargerPlus")
+button.addEventListener("click", () => addList(true))
