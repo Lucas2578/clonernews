@@ -109,6 +109,7 @@ async function addList(append = false) {
 
 //Fonction qui actualise les données
 let updating = false; // throttling : empêche les requêtes multiples
+let updateInterval = null;
 
 async function updateData() {
   let hasUpdate = false;
