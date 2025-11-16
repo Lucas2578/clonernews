@@ -1,25 +1,3 @@
-/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
-/* const topStoriesUrl = "https://hacker-news.firebaseio.com/v0/topstories.json" // Url de l' Api pour les top stories
-const numberOfPosts = 5
-
-// Récupération de la liste d'ID
-// .then, sert à enchaîner ce qu'on fait avec les données une fois qu'elles sont là , sans bloquer le reste du code (asynchrone)
-fetch(topStoriesUrl)
-    .then(response => response.json()) // On transforme la réponse en JSON
-    .then(id => {
-         const firstId = id.slice(0, numberOfPosts)
-
-         // forEach sert à boucler sur tout un tableau sans gérer l'index
-         firstId.forEach(id => {
-      const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
-      fetch(postUrl)
-        .then(response => response.json())
-        .then(post => {
-          console.log(post.title)
-        })
-    })
-    }) */
-
 import { getDatas } from "./services/getDatas.js"
 import vars from "./utils/variables.js"
 
@@ -27,13 +5,19 @@ let currentIndex = 0          // où commencer à récupérer les posts
 const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
 let allIds = []               // tableau global des IDs
 
+// Fonction pour récupérer les dernières stories depuis Hacker News
+// Retourne un tableau d'objets complets
 async function fetchNewStories() {
     if (allIds.length === 0) {
     const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
     const response = await fetch(newStoriesUrl)
     allIds = await response.json()
     }
+
+    // Sélection des IDs à récupérer pour la page courante
     const idsToFetch = allIds.slice(currentIndex, currentIndex + postsPerPage)
+
+    // Récupération des objets complets pour chaque Id
     const postsPromises = idsToFetch.map(async (id) => {
     const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
     const res = await fetch(postUrl)
@@ -44,26 +28,9 @@ async function fetchNewStories() {
   return cachedPosts
 }
 
-
-/* const allPosts = await fetchNewStories()
-//console.log(allPosts)
-
-allPosts.forEach(post => {
-  console.log(post.title + "  +  " + post.type )
-  //console.log(post.type)
-})
-
-const container = document.getElementById("posts")
-const ul = container.querySelector("ul")
-
-allPosts.forEach(post => {
-    const li = document.createElement("li")
-    li.textContent = post.title + " - " + post.by
-    ul.appendChild(li)
-}) */
-
 let allPosts = []
 
+// Fonction principale pour afficher la liste des posts dans le tableau HTML
 async function addList(append = false) {
   const filterType = document.querySelector("#filterType")
   const selectedValue = filterType.value || "story"
@@ -78,6 +45,7 @@ async function addList(append = false) {
   }
   
   try {
+    // Récupère les posts via la fonction getDatas selon le type sélectionné
     const newPosts = await getDatas(selectedValue, !append)
     
     allPosts = [...allPosts, ...newPosts]
@@ -85,6 +53,7 @@ async function addList(append = false) {
     
     loading.style.display = "none"
 
+    // Pour chaque post, création d'une ligne dans le tableau HTML
     newPosts.forEach(post => {
       const tr = document.createElement("tr")
       const tdAuthor = document.createElement("td")
@@ -105,6 +74,7 @@ async function addList(append = false) {
       const tdType = document.createElement("td")
       tdType.textContent = post.type
 
+      // Si c'est un dummy, indique qu'il s'agit d'un exemple
       if (post.isDummy) {
           tdType.textContent += " (exemple)"
           tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
@@ -137,6 +107,7 @@ async function addList(append = false) {
   }
 }
 
+// Fonction pour afficher les détails d'un post sélectionné
 function displayPostInfo(post) {
   console.log(`displaying info of post ${post.id}`);
 
@@ -208,6 +179,7 @@ function displayPostInfo(post) {
     })
 }
 
+// Récupère les commentaires d'un post et les injecte dans le DOM
 function getComments(commentsIds) {
   if (!commentsIds) {
     return "";
@@ -246,6 +218,7 @@ function getComments(commentsIds) {
   }
 }
 
+// Récupère les données d'un poll et les injecte dans le DOM
 function getPollData(pollID) {
   if (!pollID) {
     return;
