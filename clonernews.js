@@ -179,12 +179,14 @@ function displayPostInfo(post) {
 }
 
 // Récupère les commentaires d'un post et les injecte dans le DOM
-function getComments(commentsIds) {
+async function getComments(commentsIds) {
   if (!commentsIds) {
     return "";
   }
 
-  for (let comment of commentsIds) {
+  const orderedIds = await sortIdsByNewest(commentsIds);
+
+  for (let comment of orderedIds) {
     fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
       .then(response => {
         if (!response.ok) {
@@ -202,12 +204,17 @@ function getComments(commentsIds) {
           cmtAuthor.setAttribute('class', 'comment-author');
           cmtAuthor.innerHTML = data.by;
 
+          let cmtTime = document.createElement('p');
+          cmtTime.setAttribute('class', 'comment-time');                
+          cmtTime.innerHTML = getTimeBy(data.time) + " ago";
+
           let cmtText = document.createElement('p')
           cmtText.setAttribute('class', 'comment-text');
           cmtText.innerHTML = data.text
     
           cmt.innerHTML = "<br>";
           cmt.appendChild(cmtAuthor);
+          cmt.appendChild(cmtTime);
           cmt.appendChild(cmtText);
           cmt.innerHTML = cmt.innerHTML + "<br>";
 
@@ -217,7 +224,39 @@ function getComments(commentsIds) {
   }
 }
 
-// Récupère les données d'un poll et les injecte dans le DOM
+async function fetchItem(id) {
+  const res = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+  if (!res.ok) throw new Error(`Failed to fetch item ${id}`);
+  return res.json();
+}
+
+async function sortIdsByNewest(ids) {
+  const items = await Promise.all(ids.map(fetchItem));
+  const sorted = items
+    .filter(item => item)
+    .sort((a, b) => b.time - a.time);
+  return sorted.map(item => item.id);
+}
+
+function getTimeBy(timeStamp) {
+  let dateObj = new Date(timeStamp * 1000);
+  let utcString = dateObj.toUTCString();  
+  let endTime = new Date();
+  const timeDiff = endTime - dateObj;
+  const secDiff = Math.floor(timeDiff / 1000);
+
+  if (secDiff < 60) {
+    return secDiff + " second(s)";
+  } else if (secDiff < 3600) {
+    return Math.floor(secDiff / 60) + " minute(s)";
+  } else if (secDiff < 86400) {
+    return Math.floor(secDiff / 3600) + " hour(s)";
+  } else {
+    return Math.floor(secDiff / 86400) + " day(s)";
+  }
+
+}
+
 function getPollData(pollID) {
   if (!pollID) {
     return;
@@ -262,6 +301,14 @@ function getPollData(pollID) {
       })
   }
 }
+
+// for testing purpose
+window.ShowPost = async function (id) {
+  const response = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+  const data = await response.json();
+  displayPostInfo(data);
+};
+
 
 function clearDisplayDatas() {
   const tbody = document.querySelector("tbody")
