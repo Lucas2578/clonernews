@@ -5,10 +5,9 @@ import { displayPostInfo } from "./display.js"
 
 let updating = false;
 let updateInterval = null;
+let newDataItems = []; // Stocke les nouvelles données pour l'encart
 
 async function updateData() {
-  let hasUpdate = false;
-
   if (updating) return; 
   updating = true;
 
@@ -22,11 +21,18 @@ async function updateData() {
     const existingIds = allPosts.map(p => p.id);
     const newPosts = latestPosts.filter(post => !existingIds.includes(post.id));
 
-    // refresh tbody and display
+    // Ajouter les nouveaux posts à l'encart ET à la liste principale
     if (newPosts.length) {
+      // Ajouter à l'encart de news
+      newPosts.forEach(post => {
+        addToNewsPanel(post, 'new');
+      });
+      
+      // Ajouter à la liste principale (state)
       prependPosts(newPosts);
-      hasUpdate = true;
-      refreshDisplay(tbody);
+      
+      // Ajouter visuellement au début du tableau SANS tout recréer
+      addNewPostsToTable(tbody, newPosts);
     }
 
     // 2. Vérifier les posts modifiés ET nouveaux commentaires
@@ -41,24 +47,24 @@ async function updateData() {
         ));
 
         updatedPosts.forEach(post => {
-          // Find old post on list of all posts
           const oldPost = allPosts.find(p => p.id === post.id);
           
-          // If have a new comments
           const hasNewComments = oldPost && 
             (!oldPost.kids && post.kids) || 
             (oldPost.kids && post.kids && post.kids.length > oldPost.kids.length);
           
-          // If have a new score or title of this post, set on true
           const hasScoreChange = oldPost && oldPost.score !== post.score;
           const hasTitleChange = oldPost && oldPost.title !== post.title;
           
           if (hasNewComments || hasScoreChange || hasTitleChange) {
-            // update post on state.js with new posts if have a update
+            // Ajouter à l'encart de news
+            const updateType = hasNewComments ? 'comment' : (hasScoreChange ? 'score' : 'update');
+            addToNewsPanel(post, updateType, oldPost);
+            
+            // Mettre à jour dans le state
             updatePost(post.id, post);
-            hasUpdate = true;
 
-            // Mettre à jour l'affichage
+            // Mettre à jour l'affichage dans le tableau
             const tr = document.getElementById(post.id);
             if (tr) {
               tr.children[0].textContent = post.by;
@@ -69,17 +75,92 @@ async function updateData() {
         });
       }
     }
-
-    // 3. Notifier l'utilisateur
-    if (hasUpdate) {
-      showNotification('Content updated with latest posts');
-    }
     
   } catch (error) {
     console.error("Erreur Live Data:", error);
   }
 
   updating = false;
+}
+
+function addToNewsPanel(post, updateType, oldPost = null) {
+  const newsPanel = document.getElementById('newsPanel');
+  if (!newsPanel) return;
+
+  // Créer l'élément de news
+  const newsItem = document.createElement('div');
+  newsItem.className = 'news-item';
+  newsItem.setAttribute('data-id', post.id);
+  
+  let updateText = '';
+  let icon = '';
+  
+  switch(updateType) {
+    case 'new':
+      icon = '🆕';
+      updateText = 'Nouveau post';
+      break;
+    case 'comment':
+      icon = '💬';
+      const commentDiff = oldPost ? (post.kids?.length || 0) - (oldPost.kids?.length || 0) : 0;
+      updateText = `${commentDiff} nouveau(x) commentaire(s)`;
+      break;
+    case 'score':
+      icon = '⬆️';
+      const scoreDiff = oldPost ? post.score - oldPost.score : 0;
+      updateText = `Score: ${scoreDiff > 0 ? '+' : ''}${scoreDiff}`;
+      break;
+    case 'update':
+      icon = '✏️';
+      updateText = 'Post mis à jour';
+      break;
+  }
+
+  newsItem.innerHTML = `
+    <span class="news-icon">${icon}</span>
+    <div class="news-content">
+      <strong>${updateText}</strong>
+      <a href="#" class="news-title">${post.title}</a>
+      <span class="news-meta">par ${post.by}</span>
+    </div>
+    <button class="news-close">×</button>
+  `;
+
+  // Click sur le titre pour afficher le post
+  newsItem.querySelector('.news-title').addEventListener('click', (e) => {
+    e.preventDefault();
+    displayPostInfo(post);
+  });
+
+  // Bouton pour fermer la news
+  newsItem.querySelector('.news-close').addEventListener('click', () => {
+    newsItem.remove();
+    checkEmptyNewsPanel();
+  });
+
+  // Ajouter en haut du panel
+  const newsContent = newsPanel.querySelector('.news-content-area');
+  newsContent.insertBefore(newsItem, newsContent.firstChild);
+
+  // Afficher le panel s'il était caché
+  newsPanel.classList.remove('hidden');
+
+  // Auto-remove après 30 secondes
+  setTimeout(() => {
+    if (newsItem.parentElement) {
+      newsItem.remove();
+      checkEmptyNewsPanel();
+    }
+  }, 30000);
+}
+
+function checkEmptyNewsPanel() {
+  const newsPanel = document.getElementById('newsPanel');
+  const newsContent = newsPanel.querySelector('.news-content-area');
+  
+  if (newsContent.children.length === 0) {
+    newsPanel.classList.add('hidden');
+  }
 }
 
 function refreshDisplay(tbody) {
@@ -116,23 +197,52 @@ function refreshDisplay(tbody) {
   });
 }
 
-function showNotification(message) {
-  const notification = document.getElementById('liveNotification');
-  if (!notification) {
-    const div = document.createElement('div');
-    div.id = 'liveNotification';
-    div.textContent = message;
-    div.style.background = '#fffa8a';
-    div.style.padding = '10px';
-    div.style.textAlign = 'center';
-    div.style.fontWeight = 'bold';
-    document.body.prepend(div);
+// Nouvelle fonction pour ajouter uniquement les nouveaux posts au début
+function addNewPostsToTable(tbody, newPosts) {
+  // Créer les lignes pour les nouveaux posts
+  const fragment = document.createDocumentFragment();
+  
+  newPosts.forEach(post => {
+    const tr = document.createElement("tr");
+    const tdAuthor = document.createElement("td");
+    tdAuthor.textContent = post.by;
 
-    setTimeout(() => div.remove(), 5000);
-  }
+    const tdTitle = document.createElement("td");
+    const tdLink = document.createElement("a");
+    tdLink.textContent = post.title;
+    tdLink.href = "#";
+    tdTitle.appendChild(tdLink);
+
+    tdLink.addEventListener("click", () => {
+      displayPostInfo(post);
+    });
+
+    const tdType = document.createElement("td");
+    tdType.textContent = post.type;
+
+    tr.appendChild(tdAuthor);
+    tr.appendChild(tdTitle);
+    tr.appendChild(tdType);
+    tr.setAttribute("id", post.id);
+    tr.setAttribute("class", "post");
+
+    fragment.appendChild(tr);
+  });
+  
+  // Insérer au début du tbody
+  tbody.insertBefore(fragment, tbody.firstChild);
 }
 
 export function startLiveUpdates() {
   if (updateInterval) clearInterval(updateInterval);
   updateInterval = setInterval(updateData, 5000);
+}
+
+export function clearNewsPanel() {
+  const newsPanel = document.getElementById('newsPanel');
+  if (newsPanel) {
+    const newsContent = newsPanel.querySelector('.news-content-area');
+    newsContent.innerHTML = '';
+    newsPanel.classList.add('hidden');
+  }
 }

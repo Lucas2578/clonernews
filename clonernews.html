@@ -1,24 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>ClonerNews</title>
-    <title>ClonerNews</title>
+    <script type="module" src="clonernews.js"></script>
     <title>ClonerNews</title>
 </head>
 <body>
     <a>ClonerNews</a>
-    <div id="loading" style="display: block;">Chargement en cours...</div>
+    
+    <!-- Encart des nouvelles données -->
+    <div id="newsPanel" class="news-panel hidden">
+        <div class="news-header">
+            <h3>📰 Dernières mises à jour</h3>
+            <button id="clearNews" class="news-clear-btn">Tout effacer</button>
+        </div>
+        <div class="news-content-area"></div>
+    </div>
+
+    <div id="loading">Chargement en cours...</div>
 
     <div id="postInfos" class="hidden"></div>
 
-    <select id="filterType">
-    <option value="story">story</option>
-    <option value="job">job</option>
-    <option value="poll">poll</option>
-</select>
+    <select name="" id="filterType">
+        <option value="story">story</option>
+        <option value="job">job</option>
+        <option value="poll">poll</option>
+    </select>
+
     <table id="postsTable">
         <thead>
             <tr>
@@ -27,13 +37,10 @@
                 <th>Type</th>
             </tr>
         </thead>
-          <tbody>
+        <tbody>  
         </tbody>
     </table>
+
     <button id="chargerPlus">Charger plus</button>
-    <script type="module" src="clonernews.js"></script>
 </body>
 </html>
-
-
-

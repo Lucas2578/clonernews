@@ -1,6 +1,6 @@
 import { getDatas, getPollData } from "./services/getDatas.js"
 import vars from "./utils/variables.js"
-import { startLiveUpdates } from "./services/liveData.js"
+import { startLiveUpdates, clearNewsPanel } from "./services/liveData.js"
 import { allPosts, setAllPosts, addPosts, clearPosts } from "./utils/state.js"
 import { displayPostInfo, clearDisplayDatas } from "./services/display.js"
 
@@ -39,7 +39,6 @@ async function addList(append = false) {
       tdAuthor.textContent = post.by
 
       const tdTitle = document.createElement("td")
-      //tdTitle.textContent = post.title
       const tdLink = document.createElement('a')
       tdLink.textContent = post.title
       tdLink.href = "#"
@@ -56,7 +55,7 @@ async function addList(append = false) {
       // Si c'est un dummy, indique qu'il s'agit d'un exemple
       if (post.isDummy) {
           tdType.textContent += " (exemple)"
-          tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+          tbody.innerHTML = 'Aucune donnée trouvée' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
       }
 
       tr.appendChild(tdAuthor)
@@ -66,7 +65,6 @@ async function addList(append = false) {
       tr.setAttribute('id', post.id)
       tr.setAttribute('class', 'post')
 
-
       tbody.appendChild(tr)
     })
     
@@ -75,11 +73,11 @@ async function addList(append = false) {
     
     if (error.message === "trop de tentatives") {
       if (!append) {
-        tbody.innerHTML = '<tr><td colspan="3">Aucune donnée trouvée</td></tr>' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
+        tbody.innerHTML = 'Aucune donnée trouvée' + `(${vars.MAX_ATTEMPT_GET_ITEM} tentatives)`
       }
     } else {
       if (!append) {
-        tbody.innerHTML = '<tr><td colspan="3">Erreur lors du chargement des données</td></tr>'
+        tbody.innerHTML = 'Erreur lors du chargement des données'
       }
       console.error('Erreur:', error)
     }
@@ -90,11 +88,21 @@ async function addList(append = false) {
 document.addEventListener("DOMContentLoaded", () => {
     addList(false)
     startLiveUpdates(); 
+    
     const filterType = document.querySelector("#filterType")
     filterType.addEventListener("change", () => {
       addList(false);
       startLiveUpdates();
+      clearNewsPanel(); // Effacer les news quand on change de type
     });
+    
+    // Bouton pour effacer toutes les news
+    const clearNewsBtn = document.getElementById("clearNews");
+    if (clearNewsBtn) {
+      clearNewsBtn.addEventListener("click", () => {
+        clearNewsPanel();
+      });
+    }
 });
 
 // Charger plus : on ajoute au contenu existant
