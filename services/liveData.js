@@ -1,6 +1,7 @@
 import vars from "../utils/variables.js"
 import { getDatas } from "../services/getDatas.js"
 import { allPosts, prependPosts, updatePost } from "../utils/state.js"
+import { displayPostInfo } from "./display.js"
 
 let updating = false;
 let updateInterval = null;

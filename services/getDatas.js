@@ -94,4 +94,4 @@ function getPollData(pollID) {
   }
 }
 
-export { getDatas };
+export { getDatas, getPollData };

@@ -78,3 +78,5 @@ async function fetchItem(id) {
   if (!res.ok) throw new Error(`Failed to fetch item ${id}`);
   return res.json();
 }
+
+export {getComments};
