@@ -49,4 +49,49 @@ async function getDatas(type, resetPagination = false) {
     }
 }
 
+function getPollData(pollID) {
+  if (!pollID) {
+    return;
+  }
+
+  let pollOptions = document.querySelector('#pollsopt');
+
+  for (let options of pollID) {
+    fetch(`https://hacker-news.firebaseio.com/v0/item/${options}.json`) 
+      .then(response => {
+        if (!response.ok) {
+          throw `Response status : ${response.status}`;
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        let pollOpt = document.createElement('div')
+        pollOpt.setAttribute('class', 'pollopt')
+        if (!data.deleted) {         
+          let pollOptAuthor = document.createElement('p');
+          pollOptAuthor.setAttribute('class', 'pollopt-author');
+          pollOptAuthor.innerHTML = data.by;
+
+          let pollOptText = document.createElement('p');
+          pollOptText.setAttribute('class', 'pollopt-text');          
+          pollOptText.innerHTML = data.text;
+
+          let pollOptScore = document.createElement('p');
+          pollOptScore.setAttribute('class', 'pollopt-score');
+          pollOptScore.innerHTML = data.score;
+
+
+          pollOpt.innerHTML = "<br>";
+          pollOpt.appendChild(pollOptAuthor);
+          pollOpt.appendChild(pollOptText);
+          pollOpt.appendChild(pollOptScore);
+          pollOpt.innerHTML = pollOpt.innerHTML + "<br>";         
+         
+          pollOptions.append(pollOpt); 
+        }
+      })
+  }
+}
+
 export { getDatas };
