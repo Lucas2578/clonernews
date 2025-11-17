@@ -1,33 +1,6 @@
 import { getDatas } from "./services/getDatas.js"
 import vars from "./utils/variables.js"
 
-let currentIndex = 0          // où commencer à récupérer les posts
-const postsPerPage = 20       // nombre de posts à récupérer à chaque fois
-let allIds = []               // tableau global des IDs
-
-// Fonction pour récupérer les dernières stories depuis Hacker News
-// Retourne un tableau d'objets complets
-async function fetchNewStories() {
-    if (allIds.length === 0) {
-    const newStoriesUrl = "https://hacker-news.firebaseio.com/v0/newstories.json"
-    const response = await fetch(newStoriesUrl)
-    allIds = await response.json()
-    }
-
-    // Sélection des IDs à récupérer pour la page courante
-    const idsToFetch = allIds.slice(currentIndex, currentIndex + postsPerPage)
-
-    // Récupération des objets complets pour chaque Id
-    const postsPromises = idsToFetch.map(async (id) => {
-    const postUrl = `https://hacker-news.firebaseio.com/v0/item/${id}.json`
-    const res = await fetch(postUrl)
-    return await res.json()
-  })
-  const cachedPosts = await Promise.all(postsPromises)
-  currentIndex = currentIndex + postsPerPage
-  return cachedPosts
-}
-
 let allPosts = []
 
 // Fonction principale pour afficher la liste des posts dans le tableau HTML
