@@ -36,7 +36,7 @@ async function updateData() {
     const allIds = await response.json();
     
     // Prendre seulement les 10 premiers IDs (les plus récents)
-    const recentIds = allIds.slice(0, 10);
+    const recentIds = allIds.slice(0, vars.NUMBER_ITEM_TO_GET_PER_ATTEMPT);
     
     // Si on a déjà un lastCheckedId, prendre seulement les IDs plus récents
     const existingIds = allPosts.map(p => p.id);
@@ -49,11 +49,14 @@ async function updateData() {
       return;
     }
     
+    urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
+
     // Récupérer les détails des nouveaux posts
     if (newIds.length > 0) {
       const newPosts = await Promise.all(
         newIds.map(id => 
-          fetch(`${vars.BASE_API}/item/${id}.json`).then(r => r.json())
+          fetch(`${vars.BASE_API}${vars.INDIVIDUAL_ITEM_API}${id}${vars.INDIVIDUAL_ITEM_API}`)
+          .then(r => r.json())
         )
       );
       
@@ -85,7 +88,7 @@ async function updateData() {
 
       if (updatedIds.length) {
         const updatedPosts = await Promise.all(updatedIds.map(id => 
-          fetch(`${vars.BASE_API}/item/${id}.json`).then(r => r.json())
+          fetch(`${vars.BASE_API}${vars.INDIVIDUAL_ITEM_API}${id}${vars.RETURN_TYPE_API}`).then(r => r.json())
         ));
 
         updatedPosts.forEach(post => {

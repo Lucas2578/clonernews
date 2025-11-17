@@ -55,9 +55,10 @@ function getPollData(pollID) {
   }
 
   let pollOptions = document.querySelector('#pollsopt');
+  const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
 
   for (let options of pollID) {
-    fetch(`https://hacker-news.firebaseio.com/v0/item/${options}.json`) 
+    fetch(`${urlAPI}${options}${vars.RETURN_TYPE_API}`) 
       .then(response => {
         if (!response.ok) {
           throw `Response status : ${response.status}`;

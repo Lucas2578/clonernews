@@ -65,7 +65,8 @@ function getTimeBy(timeStamp) {
 }
 
 async function fetchItem(id) {
-  const res = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+  const urlAPI = vars.BASE_API + vars.INDIVIDUAL_ITEM_API
+  const res = await fetch(`${urlAPI}${id}${vars.RETURN_TYPE_API}`);
   if (!res.ok) throw new Error(`Failed to fetch item ${id}`);
   return res.json();
 }
