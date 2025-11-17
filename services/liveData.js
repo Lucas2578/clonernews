@@ -55,7 +55,7 @@ async function updateData() {
     if (newIds.length > 0) {
       const newPosts = await Promise.all(
         newIds.map(id => 
-          fetch(`${vars.BASE_API}${vars.INDIVIDUAL_ITEM_API}${id}${vars.INDIVIDUAL_ITEM_API}`)
+          fetch(`${vars.BASE_API}${vars.INDIVIDUAL_ITEM_API}${id}${vars.RETURN_TYPE_API}`)
           .then(r => r.json())
         )
       );
