@@ -1,57 +1,48 @@
 import vars from "../utils/variables.js"
 
-// Récupère les commentaires d'un post et les injecte dans le DOM
-async function getComments(commentsIds) {
-  if (!commentsIds) {
-    return "";
-  }
-
-  const orderedIds = await sortIdsByNewest(commentsIds);
-
-  for (let comment of orderedIds) {
-    fetch(`https://hacker-news.firebaseio.com/v0/item/${comment}.json`)
-      .then(response => {
-        if (!response.ok) {
-          throw `Response status : ${response.status}`;
-        }
-
-        return response.json();
-      })
-      .then(data => {
-        let cmts = document.querySelector('#comments');
-        let cmt = document.createElement('div');
-        cmt.setAttribute('class', 'comment');
-        if (!data.deleted && !data.dead) {          
-          let cmtAuthor = document.createElement('p')
-          cmtAuthor.setAttribute('class', 'comment-author');
-          cmtAuthor.innerHTML = data.by;
-
-          let cmtTime = document.createElement('p');
-          cmtTime.setAttribute('class', 'comment-time');                
-          cmtTime.innerHTML = getTimeBy(data.time) + " ago";
-
-          let cmtText = document.createElement('p')
-          cmtText.setAttribute('class', 'comment-text');
-          cmtText.innerHTML = data.text
-    
-          cmt.innerHTML = "<br>";
-          cmt.appendChild(cmtAuthor);
-          cmt.appendChild(cmtTime);
-          cmt.appendChild(cmtText);
-          cmt.innerHTML = cmt.innerHTML + "<br>";
-
-          cmts.append(cmt);
-        }
-      })
-  }
+async function sortIdsByNewest(ids) {
+  const items = await Promise.all(ids.map(fetchItem)); // items = [{id, time, ...}, ...]
+  const sorted = items
+    .filter(item => item)             // retire les items falsy
+    .sort((a, b) => b.time - a.time); // du plus récent au plus ancien
+  return sorted; // retourne les objets complets
 }
 
-async function sortIdsByNewest(ids) {
-  const items = await Promise.all(ids.map(fetchItem));
-  const sorted = items
-    .filter(item => item)
-    .sort((a, b) => b.time - a.time);
-  return sorted.map(item => item.id);
+// getComments réutilise les objets
+async function getComments(commentsIds) {
+  if (!commentsIds) return "";
+
+  const orderedItems = await sortIdsByNewest(commentsIds); // objets triés
+  const cmts = document.querySelector('#comments');
+  const fragment = document.createDocumentFragment(); // meilleure perf
+
+  for (const data of orderedItems) {
+    if (!data || data.deleted || data.dead) continue;
+
+    const cmt = document.createElement('div');
+    cmt.className = 'comment';
+
+    const cmtAuthor = document.createElement('p');
+    cmtAuthor.className = 'comment-author';
+    cmtAuthor.textContent = data.by || 'unknown';
+
+    const cmtTime = document.createElement('p');
+    cmtTime.className = 'comment-time';
+    cmtTime.textContent = getTimeBy(data.time) + ' ago';
+
+    const cmtText = document.createElement('p');
+    cmtText.className = 'comment-text';
+    // sécurité : textContent pour éviter XSS ; si tu veux garder le HTML, sanitize d'abord
+    cmtText.textContent = data.text ? data.text.replace(/<[^>]+>/g, '') : '';
+
+    cmt.appendChild(cmtAuthor);
+    cmt.appendChild(cmtTime);
+    cmt.appendChild(cmtText);
+
+    fragment.appendChild(cmt);
+  }
+
+  cmts.appendChild(fragment);
 }
 
 function getTimeBy(timeStamp) {
