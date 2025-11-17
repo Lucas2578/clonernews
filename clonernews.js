@@ -95,16 +95,26 @@ async function updateData() {
   const tbody = document.querySelector("#postsTable tbody");
 
   try {
-    //nouveaux posts
-    //comparaison entre ids des posts actuels et des posts qu'on vient de fetch
+    // Nouveaux posts
     const latestPosts = await getDatas(selectedValue, false);
     const existingIds = allPosts.map(p => p.id);
     const newPosts = latestPosts.filter(post => !existingIds.includes(post.id));
 
     if (newPosts.length) {
+      // Mettre à jour allPosts
       allPosts = [...newPosts, ...allPosts];
+      hasUpdate = true;
 
-      newPosts.forEach(post => {
+      // Compter combien de posts sont actuellement affichés
+      const currentDisplayCount = tbody.querySelectorAll(".post").length;
+
+      // Vider le tbody
+      tbody.innerHTML = '';
+
+      // Ré-afficher seulement les X premiers posts (même nombre qu'avant)
+      const postsToShow = allPosts.slice(0, currentDisplayCount);
+      
+      postsToShow.forEach(post => {
         const tr = document.createElement("tr");
         const tdAuthor = document.createElement("td");
         tdAuthor.textContent = post.by;
@@ -128,20 +138,19 @@ async function updateData() {
         tr.setAttribute("id", post.id);
         tr.setAttribute("class", "post");
 
-        tbody.prepend(tr); // on les met en haut
+        tbody.appendChild(tr);
       });
     }
 
-    //Posts modifiés
+    // Posts modifiés
     const updatesResp = await fetch(vars.BASE_API + vars.UPDATES_API);
     if (updatesResp.ok) {
-      //on regarde si il ya des ids identiques dans les updates et les posts actuels 
       const updatesData = await updatesResp.json();
       const updatedIds = updatesData.items.filter(id => allPosts.find(p => p.id === id));
 
       if (updatedIds.length) {
         const updatedPosts = await Promise.all(updatedIds.map(id => 
-          fetch(`${vars.BASE_API}/v0/item/${id}.json`).then(r => r.json())
+          fetch(`${vars.BASE_API}/item/${id}.json`).then(r => r.json())
         ));
 
         updatedPosts.forEach(post => {
@@ -156,25 +165,24 @@ async function updateData() {
           }
         });
         hasUpdate = true;
-      };
+      }
     }
 
     if (hasUpdate) {
       const notification = document.getElementById('liveNotification');
       if (!notification) {
-          const div = document.createElement('div');
-          div.id = 'liveNotification';
-          div.textContent = 'Refresh the page to see the latest posts';
-          div.style.background = '#fffa8a';
-          div.style.padding = '10px';
-          div.style.textAlign = 'center';
-          div.style.fontWeight = 'bold';
-          document.body.prepend(div);
+        const div = document.createElement('div');
+        div.id = 'liveNotification';
+        div.textContent = 'Content updated with latest posts';
+        div.style.background = '#fffa8a';
+        div.style.padding = '10px';
+        div.style.textAlign = 'center';
+        div.style.fontWeight = 'bold';
+        document.body.prepend(div);
 
-          setTimeout(() => div.remove(), 5000);
+        setTimeout(() => div.remove(), 5000);
       }
     }
-
     
   } catch (error) {
     console.error("Erreur Live Data:", error);
