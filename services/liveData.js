@@ -1,11 +1,10 @@
 import vars from "../utils/variables.js"
-import { getDatas } from "../services/getDatas.js"
 import { allPosts, prependPosts, updatePost } from "../utils/state.js"
 import { displayPostInfo } from "./display.js"
 
 let updating = false;
 let updateInterval = null;
-let newDataItems = []; // Stocke les nouvelles données pour l'encart
+let lastCheckedId = null; // ID du post le plus récent connu
 
 async function updateData() {
   if (updating) return; 
@@ -16,23 +15,66 @@ async function updateData() {
   const tbody = document.querySelector("#postsTable tbody");
 
   try {
-    // 1. Vérifier les nouveaux posts
-    const latestPosts = await getDatas(selectedValue, false);
-    const existingIds = allPosts.map(p => p.id);
-    const newPosts = latestPosts.filter(post => !existingIds.includes(post.id));
+    // 1. Vérifier les VRAIS nouveaux posts (seulement les tout premiers)
+    let urlAPI = vars.BASE_API;
+    
+    switch (selectedValue) {
+      case "story":
+        urlAPI += vars.NEW_STORY_API;
+        break;
+      case "job":
+        urlAPI += vars.NEW_JOB_API;
+        break;
+      case "poll":
+        // Les polls n'ont pas d'endpoint dédié, on skip la vérification
+        updating = false;
+        return;
+    }
 
-    // Ajouter les nouveaux posts à l'encart ET à la liste principale
-    if (newPosts.length) {
-      // Ajouter à l'encart de news
-      newPosts.forEach(post => {
-        addToNewsPanel(post, 'new');
-      });
+    // Récupérer seulement les IDs (léger et rapide)
+    const response = await fetch(urlAPI);
+    const allIds = await response.json();
+    
+    // Prendre seulement les 10 premiers IDs (les plus récents)
+    const recentIds = allIds.slice(0, 10);
+    
+    // Si on a déjà un lastCheckedId, prendre seulement les IDs plus récents
+    const existingIds = allPosts.map(p => p.id);
+    let newIds = recentIds.filter(id => !existingIds.includes(id));
+    
+    // Si c'est la première vérification, on initialise mais on n'affiche rien
+    if (lastCheckedId === null) {
+      lastCheckedId = recentIds[0];
+      updating = false;
+      return;
+    }
+    
+    // Récupérer les détails des nouveaux posts
+    if (newIds.length > 0) {
+      const newPosts = await Promise.all(
+        newIds.map(id => 
+          fetch(`${vars.BASE_API}/item/${id}.json`).then(r => r.json())
+        )
+      );
       
-      // Ajouter à la liste principale (state)
-      prependPosts(newPosts);
+      // Filtrer les posts valides (parfois l'API retourne null)
+      const validNewPosts = newPosts.filter(post => post && post.title);
       
-      // Ajouter visuellement au début du tableau SANS tout recréer
-      addNewPostsToTable(tbody, newPosts);
+      if (validNewPosts.length > 0) {
+        // Ajouter à l'encart de news
+        validNewPosts.forEach(post => {
+          addToNewsPanel(post, 'new');
+        });
+        
+        // Ajouter à la liste principale (state)
+        prependPosts(validNewPosts);
+        
+        // Ajouter visuellement au début du tableau
+        addNewPostsToTable(tbody, validNewPosts);
+        
+        // Mettre à jour le dernier ID vérifié
+        lastCheckedId = recentIds[0];
+      }
     }
 
     // 2. Vérifier les posts modifiés ET nouveaux commentaires
@@ -47,6 +89,8 @@ async function updateData() {
         ));
 
         updatedPosts.forEach(post => {
+          if (!post) return; // Skip si null
+          
           const oldPost = allPosts.find(p => p.id === post.id);
           
           const hasNewComments = oldPost && 
@@ -163,41 +207,6 @@ function checkEmptyNewsPanel() {
   }
 }
 
-function refreshDisplay(tbody) {
-  const currentDisplayCount = tbody.querySelectorAll(".post").length;
-  tbody.innerHTML = '';
-  
-  const postsToShow = allPosts.slice(0, currentDisplayCount);
-  
-  postsToShow.forEach(post => {
-    const tr = document.createElement("tr");
-    const tdAuthor = document.createElement("td");
-    tdAuthor.textContent = post.by;
-
-    const tdTitle = document.createElement("td");
-    const tdLink = document.createElement("a");
-    tdLink.textContent = post.title;
-    tdLink.href = "#";
-    tdTitle.appendChild(tdLink);
-
-    tdLink.addEventListener("click", () => {
-      displayPostInfo(post);
-    });
-
-    const tdType = document.createElement("td");
-    tdType.textContent = post.type;
-
-    tr.appendChild(tdAuthor);
-    tr.appendChild(tdTitle);
-    tr.appendChild(tdType);
-    tr.setAttribute("id", post.id);
-    tr.setAttribute("class", "post");
-
-    tbody.appendChild(tr);
-  });
-}
-
-// Nouvelle fonction pour ajouter uniquement les nouveaux posts au début
 function addNewPostsToTable(tbody, newPosts) {
   // Créer les lignes pour les nouveaux posts
   const fragment = document.createDocumentFragment();
@@ -235,6 +244,8 @@ function addNewPostsToTable(tbody, newPosts) {
 
 export function startLiveUpdates() {
   if (updateInterval) clearInterval(updateInterval);
+  // Réinitialiser lastCheckedId quand on redémarre
+  lastCheckedId = null;
   updateInterval = setInterval(updateData, 5000);
 }
 
@@ -245,4 +256,6 @@ export function clearNewsPanel() {
     newsContent.innerHTML = '';
     newsPanel.classList.add('hidden');
   }
+  // Réinitialiser aussi le tracking
+  lastCheckedId = null;
 }
