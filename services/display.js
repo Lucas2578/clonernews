@@ -5,8 +5,6 @@ import { getItemPerId } from "./getItem.js"
 
 // Fonction pour afficher les détails d'un post sélectionné
 async function displayPostInfo(post) {
-  console.log(`displaying info of post ${post.id}`);
-
   // unhide post div
   const postDiv = document.getElementById('postInfos');
   postDiv.classList.remove('hidden');

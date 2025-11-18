@@ -28,8 +28,6 @@ async function addList(append = false) {
       setAllPosts(newPosts)
     }
     
-    console.log(allPosts)
-    
     loading.style.display = "none"
 
     // Pour chaque post, création d'une ligne dans le tableau HTML

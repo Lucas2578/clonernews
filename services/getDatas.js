@@ -35,13 +35,9 @@ async function getDatas(type, resetPagination = false) {
         const data = await response.json()
         const newData = await getItemPerIdList(data)
         
-        newData.map(
-            (data) => {
-                console.log(data.title)
-            }
-        )
-        
-        return newData
+        const validData = newData.filter(item => item !== null)
+
+        return validData
         
     } catch (error) {
         console.error('Error when get datas', error)
