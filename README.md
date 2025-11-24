@@ -93,7 +93,7 @@ Les variables CSS dans `:root` permettent de personnaliser facilement les couleu
 - **Hacker News API**
 
 ## 👥 Auteurs
-- Audray Doublet (@audoublet)
+- Audrey Doublet (@audoublet)
 - Lucas Dunis (@ldunis)
 - Oscar Hernandez (@ohernand)
 - Valentine Ladjyn (@vladjyn)
